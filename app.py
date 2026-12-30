@@ -261,7 +261,8 @@ def create_app(test_config: dict | None = None) -> Flask:
     @app.route("/admin/report")
     @roles_required("Administrator")
     def admin_report():
-        rows = get_db().execute(
+        db = get_db()
+        rows = db.execute(
             """SELECT r.name, COUNT(b.id) AS total,
                SUM(CASE WHEN b.status='Pending' THEN 1 ELSE 0 END) AS pending,
                SUM(CASE WHEN b.status='Approved' THEN 1 ELSE 0 END) AS approved,
@@ -270,7 +271,12 @@ def create_app(test_config: dict | None = None) -> Flask:
                FROM rooms r LEFT JOIN bookings b ON b.room_id = r.id
                GROUP BY r.id ORDER BY r.name"""
         ).fetchall()
-        return render_template("report.html", rows=rows)
+        bookings = db.execute(
+            """SELECT b.id, b.starts_at, b.ends_at, b.status, r.name AS room_name, u.username
+               FROM bookings b JOIN rooms r ON r.id = b.room_id JOIN users u ON u.id = b.user_id
+               ORDER BY b.starts_at DESC, b.id DESC"""
+        ).fetchall()
+        return render_template("report.html", rows=rows, bookings=bookings)
 
     @app.cli.command("init-db")
     def init_db_cli():
