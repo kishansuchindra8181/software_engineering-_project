@@ -2,7 +2,9 @@
 
 ## Current verification status
 
-An automated test suite is not included in this repository. No automated test results are claimed. Run the following manual checks before treating the project as release accepted.
+The repository includes a `unittest` suite in `tests/test_app.py` covering FR-01 through FR-12. Install `requirements-dev.txt` and run `python -m unittest discover -s tests -v`. No automated test results are claimed until that command completes successfully in the target environment.
+
+The current review environment could not import the suite because Flask/Werkzeug are not installed. Python bytecode compilation of the application, test, and metrics modules completed successfully.
 
 ## Manual acceptance checklist
 

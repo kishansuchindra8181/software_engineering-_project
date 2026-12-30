@@ -20,6 +20,8 @@ def parse_slot(starts_at: str, ends_at: str) -> tuple[str, str]:
         end = datetime.fromisoformat(ends_at)
     except (TypeError, ValueError):
         raise BookingError("Enter a valid start and end time.") from None
+    if start.tzinfo is not None or end.tzinfo is not None:
+        raise BookingError("Enter times in local time without a timezone offset.")
     if end <= start:
         raise BookingError("End time must be after start time.")
     if start <= datetime.now():

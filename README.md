@@ -16,6 +16,8 @@ python -m flask --app app init-db
 python -m flask --app app run
 ```
 
+For the automated suite and development metrics tools, install `requirements-dev.txt`, run `python -m unittest discover -s tests -v`, and use `python tools/measure_metrics.py` for the local 1,000-booking route benchmark.
+
 Open <http://127.0.0.1:5000>. Sign in with the configured administrator account, then create Employee and Approver accounts from **Users**. The database is stored in `instance/meeting_rooms.sqlite3` by default. Set `MRBS_DATABASE` to change its path and set `MRBS_SECRET_KEY` to a stable random secret when sessions must survive restarts. Keep both values out of source control.
 
 ## Roles
@@ -28,4 +30,4 @@ The application seeds three sample rooms when the database is first initialized.
 
 ## Project notes
 
-See [docs/SRS.md](docs/SRS.md), [docs/DESIGN.md](docs/DESIGN.md), [docs/TEST_PLAN.md](docs/TEST_PLAN.md), and [docs/METRICS.md](docs/METRICS.md). Automated tests are not included in this repository yet; the test plan records manual acceptance checks without claiming they have passed.
+See [docs/SRS.md](docs/SRS.md), [docs/DESIGN.md](docs/DESIGN.md), [docs/TEST_PLAN.md](docs/TEST_PLAN.md), and [docs/METRICS.md](docs/METRICS.md). The test plan records the automated suite and manual acceptance checks; metrics are reported only after they have been measured.

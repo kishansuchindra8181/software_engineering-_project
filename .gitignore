@@ -6,3 +6,6 @@ instance/
 venv/
 .env
 .pytest_cache/
+.coverage
+htmlcov/
+coverage.json

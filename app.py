@@ -5,6 +5,7 @@ from __future__ import annotations
 import hmac
 import os
 import secrets
+import sqlite3
 from datetime import date, datetime, time, timedelta
 from functools import wraps
 from pathlib import Path
@@ -184,18 +185,31 @@ def create_app(test_config: dict | None = None) -> Flask:
     def admin_rooms():
         db = get_db()
         if request.method == "POST":
+            action = request.form.get("action", "create")
             name = request.form.get("name", "").strip()
             details = request.form.get("details", "").strip()
             try:
                 capacity = int(request.form.get("capacity", "0"))
                 if not name or capacity < 1:
                     raise ValueError
-                db.execute("INSERT INTO rooms(name, capacity, details) VALUES (?, ?, ?)", (name, capacity, details))
+                if action == "update":
+                    room_id = int(request.form.get("room_id", "0"))
+                    cursor = db.execute(
+                        "UPDATE rooms SET name = ?, capacity = ?, details = ? WHERE id = ? AND active = 1",
+                        (name, capacity, details, room_id),
+                    )
+                    if cursor.rowcount != 1:
+                        raise ValueError
+                    flash("Room updated.", "success")
+                elif action == "create":
+                    db.execute("INSERT INTO rooms(name, capacity, details) VALUES (?, ?, ?)", (name, capacity, details))
+                    flash("Room added.", "success")
+                else:
+                    raise ValueError
                 db.commit()
-                flash("Room added.", "success")
-            except (ValueError, Exception) as exc:
+            except (ValueError, sqlite3.IntegrityError):
                 db.rollback()
-                flash("Enter a unique room name and capacity of at least 1.", "error")
+                flash("Enter a valid room name and capacity, and use a unique name.", "error")
             return redirect(url_for("admin_rooms"))
         rows = db.execute("SELECT * FROM rooms ORDER BY active DESC, name").fetchall()
         return render_template("admin_rooms.html", rooms=rows)
