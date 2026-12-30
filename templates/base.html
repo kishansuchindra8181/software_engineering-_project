@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}Meeting Room Booking{% endblock %}</title>
+  <style>
+    :root { color-scheme: light; font: 16px/1.5 system-ui, sans-serif; color: #172033; background: #f4f6fa; }
+    * { box-sizing: border-box; } body { margin: 0; } header { background: #173b67; color: white; padding: 1rem max(1rem, calc((100% - 1040px)/2)); display: flex; gap: 1rem; align-items: center; flex-wrap: wrap; }
+    header strong { margin-right: auto; } header a { color: white; } main { max-width: 1040px; margin: 2rem auto; padding: 0 1rem; } h1 { line-height: 1.2; }
+    .card { background: white; border: 1px solid #dce2eb; border-radius: .6rem; padding: 1.25rem; margin: 1rem 0; box-shadow: 0 2px 8px #1720330a; }
+    form.inline { display: inline-flex; gap: .5rem; align-items: center; flex-wrap: wrap; } label { display: block; font-weight: 600; margin: .55rem 0; } input, select, textarea, button { font: inherit; padding: .55rem .7rem; border: 1px solid #aeb9ca; border-radius: .35rem; } button { background: #174f89; color: white; border: 0; cursor: pointer; } button.secondary { background: #596579; } table { width: 100%; border-collapse: collapse; background: white; } th, td { text-align: left; padding: .65rem; border-bottom: 1px solid #e1e5ec; vertical-align: top; } .notice { padding: .75rem; border-radius: .35rem; background: #e7f3ff; margin: .5rem 0; } .error { background: #ffeded; } .success { background: #e8f7ed; } .muted { color: #586579; } .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: .75rem; }
+    @media (max-width: 640px) { main { margin-top: 1rem; overflow-x: auto; } th, td { padding: .45rem; } }
+  </style>
+</head>
+<body>
+<header><strong>Meeting Room Booking</strong>
+{% if current_user %}
+  <span>{{ current_user.username }} · {{ current_user.role }}</span>
+  {% if current_user.role == 'Employee' %}<a href="{{ url_for('employee_rooms') }}">Find rooms</a><a href="{{ url_for('employee_bookings') }}">My bookings</a>{% endif %}
+  {% if current_user.role == 'Approver' %}<a href="{{ url_for('approver_requests') }}">Requests</a>{% endif %}
+  {% if current_user.role == 'Administrator' %}<a href="{{ url_for('admin_rooms') }}">Rooms</a><a href="{{ url_for('admin_users') }}">Users</a><a href="{{ url_for('admin_report') }}">Report</a>{% endif %}
+  <form class="inline" method="post" action="{{ url_for('logout') }}"><input type="hidden" name="csrf_token" value="{{ csrf_token }}"><button class="secondary">Sign out</button></form>
+{% endif %}
+</header>
+<main>
+{% for category, message in get_flashed_messages(with_categories=true) %}<div class="notice {{ category }}">{{ message }}</div>{% endfor %}
+{% block content %}{% endblock %}
+</main>
+</body></html>
